@@ -1,0 +1,7 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+body{margin:0;overflow:hidden;user-select:none;background:#07120D;color:#fff;font-family:'Segoe UI',Inter,system-ui,sans-serif}
+.drag{-webkit-app-region:drag}.nodrag{-webkit-app-region:no-drag}
+.card{background:rgba(16,44,31,.58);border:1px solid rgba(143,200,170,.14);border-radius:12px;backdrop-filter:blur(8px)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #2EE886;outline-offset:2px}
+*{transition:color .25s,background-color .25s,border-color .25s,box-shadow .25s}
+@media (prefers-reduced-motion:reduce){*{transition:none}}

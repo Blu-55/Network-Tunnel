@@ -1,0 +1,19 @@
+NETWORK TUNNEL — FIXED WINDOWS EXE BUILD
+
+This version fixes the packaged PowerShell engine path:
+- engine.ps1 is copied into the app's real resources folder.
+- main.js launches PowerShell using process.resourcesPath when packaged.
+- Development mode still uses the project's local engine.ps1.
+
+BUILD:
+1. Extract this ZIP into a folder.
+2. Install Node.js LTS if needed: https://nodejs.org/
+3. Double-click Build-EXE.bat.
+4. When complete, open the release folder.
+
+Use NetworkTunnel-Setup.exe to install. If an older version is installed,
+uninstall it first, then install the newly built version.
+
+NetworkTunnel.exe is the portable build.
+
+This ZIP contains the source and build setup, not precompiled EXEs.
