@@ -86,3 +86,18 @@ Network Tunnel is provided as-is, without warranties of any kind. You are respon
 ## Project credit
 
 AI vibe-coded for the owner's needs.
+
+## Contributors
+
+**Project Owner**
+- **ME** – Project owner, vision, ideas and final decisions.
+
+**AI Contributors**
+- **ChatGPT (OpenAI)**
+- **Claude (Anthropic)**
+- **Gemini (Google)**
+- **Kimi (Moonshot AI)**
+
+All AI contributors helped with the development, coding, ideas, improvements and troubleshooting of Network Tunnel.
+
+**Built by Blu-55, with the help of AI.**
