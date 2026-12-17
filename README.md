@@ -1,4 +1,5 @@
 # Network Tunnel
+<img width="1203" height="976" alt="Screenshot_8" src="https://github.com/user-attachments/assets/d7f1f3a0-fc7c-4122-8942-791a872b13f1" />
 
 Network Tunnel is a Windows desktop application for managing network-tunnel and proxy tools, with controls for routing traffic through the whole PC or through selected applications.
 
