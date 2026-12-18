@@ -1,19 +1,42 @@
-NETWORK TUNNEL — FIXED WINDOWS EXE BUILD
+NETWORK TUNNEL 2.0.0 — WINDOWS x64 BUILD
 
-This version fixes the packaged PowerShell engine path:
-- engine.ps1 is copied into the app's real resources folder.
-- main.js launches PowerShell using process.resourcesPath when packaged.
-- Development mode still uses the project's local engine.ps1.
+V2.0.0 CHANGES:
+- Updated the app/package version from 1.3.1 to 2.0.0.
+- Added a clickable GitHub repository link in About. It opens in the computer's
+  default web browser.
+- Reworked README and build/release documentation.
+- Expanded third-party notices and retained bundled tool license documents.
+- The tunnel engine and bundled tool versions are unchanged from the supplied
+  1.3.1 source.
+
+BUILT-IN TUNNEL TOOLS:
+- GreenTunnel 3.0.5
+- ByeDPI (ciadpi.exe) 0.17.3
+- GoodbyeDPI 0.2.2 (including WinDivert files and license documents)
+
+End users do NOT need Node.js, npm, or separate global installations of these
+three tunnel tools. GreenTunnel runs using the Node runtime included with the
+Electron app. ByeDPI and GoodbyeDPI are included in the app resources.
+
+BUILD REQUIREMENTS:
+- Windows x64
+- Node.js 24 or later: https://nodejs.org/
+- Internet access for npm dependencies and first-time tool downloads
 
 BUILD:
-1. Extract this ZIP into a folder.
-2. Install Node.js LTS if needed: https://nodejs.org/
+1. Extract this source ZIP into a folder.
+2. Install Node.js 24 or later if needed.
 3. Double-click Build-EXE.bat.
 4. When complete, open the release folder.
 
-Use NetworkTunnel-Setup.exe to install. If an older version is installed,
-uninstall it first, then install the newly built version.
+OUTPUT:
+- NetworkTunnel-Setup.exe — installer
+- NetworkTunnel.exe — portable build
 
-NetworkTunnel.exe is the portable build.
+The build script runs npm ci, fetches or verifies pinned tunnel tool files,
+builds the renderer and packages the Windows apps. npm run dist runs the
+post-build verification script. This ZIP contains source and build setup,
+not precompiled Windows EXEs.
 
-This ZIP contains the source and build setup, not precompiled EXEs.
+PROJECT:
+https://github.com/Blu-55/Network-Tunnel

@@ -2438,7 +2438,7 @@ function Turn-On {
             $tl = Get-ToolLogTail
             $hint = "The tunnel tool did not start, so nothing is listening on port $port.`n`nCheck that it is installed and that the command and proxy address are right."
             if ($tl -match 'not recognized|not found|cannot find|No such file') {
-                $hint = "Windows cannot find the tool `"$cmd`".`n`nInstall it (for GreenTunnel: install Node.js, then run  npm i -g green-tunnel  in a terminal) or type the full path to it in the START COMMAND box."
+                $hint = "Windows cannot find the tool `"$cmd`".`n`nCheck the START COMMAND or enter the tool's full path. GreenTunnel is bundled with Network Tunnel."
             }
             Fail-Start $hint
             return

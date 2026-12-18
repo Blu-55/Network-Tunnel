@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Home, LayoutGrid, Settings, Info, Activity, Minus, Square, X, Power, ShieldCheck, ShieldOff, Zap, Filter, Check, Rocket, Minimize2, LogOut, RefreshCw, Wrench, Terminal, Globe, Shield, ChevronDown, Plus, MessageCircle, Gamepad2, CheckCircle2, AppWindow, Monitor } from 'lucide-react'
+import { Home, LayoutGrid, Settings, Info, Activity, Minus, Square, X, Power, ShieldCheck, ShieldOff, Zap, Filter, Check, Rocket, Minimize2, LogOut, RefreshCw, Wrench, Terminal, Globe, Shield, ChevronDown, Plus, MessageCircle, Gamepad2, CheckCircle2, AppWindow, Monitor, Github, ExternalLink } from 'lucide-react'
 import './index.css'
 
 const Swirl = ({ size }) => (
@@ -208,10 +208,21 @@ function App() {
           )}
           {show('About') && (
             <section className="card p-4 text-[12px] text-muted leading-relaxed space-y-3">
+              <h2 className="text-[13px] font-semibold text-white">Network Tunnel <span className="text-accent">version {__APP_VERSION__}</span></h2>
+              <p className="text-[11px]">Built-in tools: GreenTunnel {__GT_VERSION__}, ByeDPI 0.17.3, GoodbyeDPI 0.2.2.</p>
+              <a
+                href="https://github.com/Blu-55/Network-Tunnel"
+                onClick={e => { e.preventDefault(); window.api.openGithub() }}
+                className="flex items-center gap-2 text-accent hover:text-white"
+                style={{ textDecoration: 'underline', textUnderlineOffset: '4px' }}
+                aria-label="Open Network Tunnel GitHub repository in the default browser"
+              >
+                <Github size={14} /> View source on GitHub <ExternalLink size={12} />
+              </a>
               <h2 className="text-[13px] font-semibold text-white">How it works</h2>
-              <p>Network Tunnel runs a tunnel tool (such as GreenTunnel) that helps you reach blocked apps and sites.</p>
+              <p>Network Tunnel runs a tunnel tool that helps you reach blocked apps and sites. GreenTunnel, ByeDPI and GoodbyeDPI are built in, so there is nothing else to install.</p>
               <p>Choose the whole PC or only certain apps, then press Turn On. Press Turn Off to go back to your normal internet.</p>
-              <p className="text-accent">This app was AI vibe coded for the owner’s needs.</p>
+              <p className="text-accent">Made for the owner’s needs with AI assistance.</p>
             </section>
           )}
           <div className="mt-auto self-end flex items-center gap-2 text-[11px] text-accent">

@@ -1,103 +1,101 @@
 # Network Tunnel
-<img width="1203" height="976" alt="Screenshot_8" src="https://github.com/user-attachments/assets/d7f1f3a0-fc7c-4122-8942-791a872b13f1" />
 
-Network Tunnel is a Windows desktop application for managing network-tunnel and proxy tools, with controls for routing traffic through the whole PC or through selected applications.
+**Network Tunnel 2.0.0** is a Windows desktop app for choosing how network traffic is routed through a tunnel tool. You can apply the tunnel to the whole PC or select individual applications.
 
-The app combines an Electron desktop interface with a PowerShell engine. It lets you choose a tool preset or enter a custom command and proxy address, manage the applications that should use the proxy, and control the connection from the app or its system-tray menu.
+- **App version:** 2.0.0
+- **Platform:** Windows x64
+- **Project:** [Blu-55/Network-Tunnel](https://github.com/Blu-55/Network-Tunnel)
+
+## What it does
+
+Network Tunnel provides one interface for three bundled tunnelling tools:
+
+| Tool | Bundled version | Typical mode |
+| --- | ---: | --- |
+| [GreenTunnel](https://github.com/SadeghHayeri/GreenTunnel) | 3.0.5 | Local HTTP proxy |
+| [ByeDPI](https://github.com/hufrea/byedpi) | 0.17.3 | Local SOCKS proxy |
+| [GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI) | 0.2.2 | Whole-PC traffic handling; administrator permission is required |
+
+The tools are included with the application. **End users do not need to install Node.js, npm, or separate copies of GreenTunnel, ByeDPI, or GoodbyeDPI.** The app uses Electron's bundled Node runtime to run GreenTunnel. ByeDPI and GoodbyeDPI are stored with the app's resources.
 
 ## Features
 
-- **Whole PC or selected apps:** choose whether to use the configured tunnel for Windows traffic or only for applications you select (when using a compatible proxy tool).
-- **Tool presets:** includes presets for GreenTunnel, SpoofDPI, ByeDPI, GoodbyeDPI, and a custom externally managed proxy.
-- **Custom configuration:** edit the tool's start command and local proxy address.
-- **App management:** add executable files using the file picker or drag-and-drop, add currently running apps, and remove apps from the list.
-- **Optional app restart:** choose whether already-open selected apps should be restarted when enabling the tunnel.
-- **Windows startup:** optionally start Network Tunnel when you sign in to Windows.
-- **System tray:** keep the app available from the tray and control the tunnel from its tray menu.
-- **Windows builds:** produces an installer and a portable executable.
+- Switch between **Whole PC** and **Only the apps I choose** modes.
+- Add applications by browsing for an `.exe`, dragging and dropping it, or selecting a running app.
+- Choose the tunnel tool and edit its start command and proxy address.
+- Configure startup, auto-connect, tray, and app-restart preferences.
+- Open the project's GitHub page from **About**; the link opens in the system default browser.
 
-## Important notes
+## Getting started
 
-Network Tunnel is a controller/manager for tunnel and proxy tools; it is not itself a VPN service and does not provide proxy servers. The selected third-party tool must be installed and available to the command configured in the app. Third-party tools are not bundled with this source project unless you add them yourself.
+1. Download the Windows x64 installer or portable build from the project's GitHub Releases page.
+2. For the installer, run `NetworkTunnel-Setup.exe`. For the portable build, run `NetworkTunnel.exe`.
+3. Open **Tool** in Settings and choose the tunnel method that suits your setup.
+4. Choose **Whole PC** or **Only the apps I choose**.
+5. Press **Turn On**. Press **Turn Off** to stop the tunnel and restore normal routing.
 
-Selected-app mode relies on applications supporting the proxy launch option used by the app. Not every Windows application supports this method.
+Some modes/tools require elevated privileges. In particular, GoodbyeDPI needs administrator permission. If a tool does not work on your network, try a different built-in tool or adjust its command settings.
 
-Use network tools in accordance with applicable laws, service terms, and the policies of the networks you connect to.
+## Build from source (Windows)
 
-## Requirements
+### Requirements
 
-- 64-bit Windows.
-- PowerShell, included with Windows.
-- [Node.js LTS](https://nodejs.org/) and npm to run or build from source.
-- Any third-party tunnel/proxy utility you choose to configure (installed separately).
+- Windows x64
+- [Node.js 24 or later](https://nodejs.org/) (required by the bundled GreenTunnel 3 build/runtime workflow)
+- Internet access for dependency installation and first-time tool downloads
 
-## Run from source
+### Build
 
-Open a terminal in the project folder and run:
+1. Download or clone this repository and extract it to a local folder.
+2. Run `Build-EXE.bat`.
+3. The script runs `npm ci`, downloads/verifies the pinned tunnel tool archives when needed, builds the renderer, and packages the Windows x64 apps.
+4. Find the output in `release/`.
 
-```bash
-npm ci
-npm start
-```
+The build produces:
 
-## Build for Windows
+- `NetworkTunnel.exe` — portable build
+- `NetworkTunnel-Setup.exe` — Windows installer
 
-### Using the included build script
+`npm run dist` also runs `scripts/verify-build.js`, which checks the bundled tool files and performs a local GreenTunnel proxy test. Build-time downloads for ByeDPI and GoodbyeDPI are pinned to exact versions and SHA-256 hashes in `scripts/fetch-tools.js`.
 
-1. Install Node.js LTS.
-2. Extract or clone this repository to a local folder.
-3. Double-click `Build-EXE.bat`.
-4. When the build completes, open the generated `release` folder.
-
-### Using commands
+### Useful commands
 
 ```bash
 npm ci
+npm run build
+npm run start
 npm run dist
 ```
 
-The build configuration creates these x64 Windows outputs in `release/`:
+`npm run start` launches the app from source. `npm run dist` packages the Windows releases and runs the verification script.
 
-- `NetworkTunnel-Setup.exe` — Windows installer.
-- `NetworkTunnel.exe` — portable executable.
+## Repository layout
 
-The generated `release/` and `dist/` folders are build outputs and are intentionally excluded from version control.
+- `src/` — React user interface
+- `main.js`, `preload.js` — Electron main process and restricted renderer bridge
+- `engine.ps1`, `NetworkTunnel.ps1` — tunnel orchestration and Windows integration
+- `vendor/tools/` — bundled ByeDPI and GoodbyeDPI files and their license documents
+- `scripts/fetch-tools.js` — pinned tool download and checksum verification
+- `scripts/verify-build.js` — packaged-build checks
+- `THIRD-PARTY-NOTICES.txt` — third-party software and license information
+- `RELEASE_NOTES_V2.0.0.md` — V2.0.0 release notes
 
-## Project structure
+## Privacy and network behavior
 
-```text
-Network-Tunnel/
-├── src/                  # React interface and styles
-├── main.js               # Electron main process
-├── preload.js            # Secure bridge between UI and Electron
-├── engine.ps1            # PowerShell tunnel/proxy engine
-├── NetworkTunnel.ps1     # PowerShell application implementation
-├── Build-EXE.bat         # Windows build helper
-├── Run.bat               # Development launch helper
-├── package.json          # Project metadata, scripts, and build config
-├── package-lock.json     # Locked npm dependency versions
-└── ...                   # Vite, Tailwind, icons, and other configuration/assets
-```
+Network Tunnel configures local proxy/tunnel components and Windows networking settings according to the selected tool and mode. The source in this repository is provided so users can review how the app starts and manages those components. The build scripts contact the package registry and the upstream release locations listed in `scripts/fetch-tools.js` when dependencies or tool files are not already available locally.
 
-## Disclaimer
+## Third-party software
 
-Network Tunnel is provided as-is, without warranties of any kind. You are responsible for the tools you configure and how you use the application.
+Network Tunnel includes or uses third-party projects under their own licenses. Their origins and license locations are documented in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt). The bundled tool license files are retained under `vendor/tools/` and are copied into the packaged application's resources.
 
-## Project credit
+## Credits
 
-AI vibe-coded for the owner's needs.
+Development and documentation used AI assistance from **ChatGPT, Claude, Gemini, and Kimi**. The project owner is responsible for reviewing, integrating, and releasing the project.
 
-## Contributors
+## Support
 
-**Project Owner**
-- **ME** – Project owner, vision, ideas and final decisions.
+For bugs, questions, or feature requests, use the [GitHub Issues page](https://github.com/Blu-55/Network-Tunnel/issues). Include your Windows version, selected tunnel tool, mode, and any relevant error message. Do not post private network information or personal data in an issue.
 
-**AI Contributors**
-- **ChatGPT (OpenAI)**
-- **Claude (Anthropic)**
-- **Gemini (Google)**
-- **Kimi (Moonshot AI)**
+## License
 
-All AI contributors helped with the development, coding, ideas, improvements and troubleshooting of Network Tunnel.
-
-**Built by Blu-55, with the help of AI.**
+No separate license for the Network Tunnel application source is declared in this repository at this time. Third-party components remain governed by their own licenses; see `THIRD-PARTY-NOTICES.txt` and the included license files. Do not assume that a third-party license grants rights to the rest of this project.

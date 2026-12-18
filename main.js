@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, Tray, Menu, screen } = require('electron')
+const { app, BrowserWindow, ipcMain, dialog, Tray, Menu, screen, shell } = require('electron')
 const { spawn } = require('child_process')
 const path = require('path')
 const readline = require('readline')
@@ -28,7 +28,13 @@ function start() {
   const enginePath = app.isPackaged ? path.join(process.resourcesPath, 'engine.ps1') : path.join(__dirname, 'engine.ps1')
   const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', enginePath]
   if (autoOn) args.push('-AutoOn')
-  engine = spawn('powershell.exe', args, { windowsHide: true, env: { ...process.env, NT_EXE: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, NT_DIR: app.isPackaged ? '' : __dirname } })
+  // GreenTunnel 3 is bundled with the app and runs on the app's built-in Node 24 runtime.
+  const gt = app.isPackaged
+    ? path.join(process.resourcesPath, 'app.asar.unpacked', 'node_modules', 'green-tunnel', 'dist', 'main.js')
+    : path.join(__dirname, 'node_modules', 'green-tunnel', 'dist', 'main.js')
+  // ByeDPI and GoodbyeDPI are bundled too (resources/tools)
+  const tools = app.isPackaged ? path.join(process.resourcesPath, 'tools') : path.join(__dirname, 'vendor', 'tools')
+  engine = spawn('powershell.exe', args, { windowsHide: true, env: { ...process.env, NT_EXE: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, NT_DIR: app.isPackaged ? '' : __dirname, NT_NODE: process.execPath, NT_GT: fs.existsSync(gt) ? gt : '', NT_TOOLS: fs.existsSync(tools) ? tools : '' } })
   let errors = ''
   engine.stderr.on('data', d => { errors = (errors + d).slice(-1500) })
   engine.on('error', e => { errors = e.message })
@@ -85,6 +91,9 @@ app.whenReady().then(() => {
   ipcMain.on('ready', () => (engine ? send({ cmd: 'refresh' }) : start()))
   ipcMain.on('cmd', (_, m) => send(m))
   ipcMain.on('win', (_, a) => a === 'min' ? win.minimize() : a === 'max' ? (win.isMaximized() ? win.unmaximize() : win.maximize()) : a === 'close' ? win.close() : null)
+  ipcMain.handle('open-github', async () => {
+    await shell.openExternal('https://github.com/Blu-55/Network-Tunnel')
+  })
   ipcMain.handle('icon', async (_, p) => (await app.getFileIcon(p)).toDataURL())
   ipcMain.handle('pick', async () => {
     const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'Programs', extensions: ['exe'] }] })

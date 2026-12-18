@@ -136,11 +136,14 @@ $LoopFlagStrip = '\s*--proxy-server=(?:http|socks5)://(?:127\.0\.0\.1|localhost)
 # Cmd   = command that starts the tool (empty = you start it yourself)
 # Proxy = local proxy address (empty = tool works at packet level, no proxy needed)
 # Admin = needs administrator rights
+# ByeDPI does nothing useful without options (and listens on every network card), so by default it is
+# started with the options its author recommends, listening on this PC only.
+$ByeDpiArgs = '-i 127.0.0.1 -p 1080 --split 1 --disorder 3+s --mod-http=h,d --auto=torst --tlsrec 1+s'
 $presets = [ordered]@{
     "GreenTunnel (proxy)"             = @{ Cmd = "green-tunnel";      Proxy = "127.0.0.1:8000";        Admin = $false }
-    "SpoofDPI (proxy)"                = @{ Cmd = "spoofdpi";          Proxy = "127.0.0.1:8080";        Admin = $false }
-    "ByeDPI (SOCKS proxy)"            = @{ Cmd = "ciadpi.exe";        Proxy = "socks=127.0.0.1:1080";  Admin = $false }
-    "GoodbyeDPI (whole PC, no proxy)" = @{ Cmd = "goodbyedpi.exe -5"; Proxy = "";                      Admin = $true }
+    "ByeDPI (SOCKS proxy)"            = @{ Cmd = "ciadpi.exe $ByeDpiArgs"; Proxy = "socks=127.0.0.1:1080";  Admin = $false }
+    "GoodbyeDPI (whole PC, no proxy)" = @{ Cmd = "goodbyedpi.exe -5 --dns-addr 1.1.1.1 --dns-port 53"; Proxy = ""; Admin = $true }
+    "GoodbyeDPI mode 2 (whole PC)"    = @{ Cmd = "goodbyedpi.exe -6 --dns-addr 1.1.1.1 --dns-port 53"; Proxy = ""; Admin = $true }
     "Other proxy tool (I start it)"   = @{ Cmd = "";                  Proxy = "127.0.0.1:8085";        Admin = $false }
 }
 
@@ -599,6 +602,47 @@ function Get-ToolLogTail {
 
 # Starts the tunnel tool hidden. The command goes into a small .cmd file, so no quoting tricks are needed,
 # and the usual Node/npm folders are added to PATH (an .exe or startup entry may not have them).
+# GreenTunnel, ByeDPI and GoodbyeDPI come with the app. When the start command is one of them, run the
+# bundled copy (nothing to install). Any other command is returned unchanged.
+# Pre = extra lines for the runner script, Bundled = true when the app's own copy is being used.
+function Resolve-BundledCommand([string]$cmd) {
+    $r = @{ Cmd = $cmd; Pre = @(); Bundled = $false }
+    if ($cmd -match '^\s*(green-tunnel|ciadpi|goodbyedpi)(?:\.exe)?(?:\s+(.*))?$') {
+        $name = $Matches[1]
+        $rest = ''
+        if ($Matches[2]) { $rest = $Matches[2].Trim() }
+        if ($name -eq 'green-tunnel') {
+            # GreenTunnel 3 is bundled and runs on the app's Node 24 runtime.
+            # Keep proxy ownership in Network Tunnel (also required for per-app mode).
+            if ($env:NT_NODE -and $env:NT_GT -and (Test-Path -LiteralPath $env:NT_GT)) {
+                $r.Pre = @('set "ELECTRON_RUN_AS_NODE=1"')
+                $gtArgs = '--no-system-proxy'
+                # Honour the Proxy Address setting even when the user changes its port.
+                # A custom --port / -p in START COMMAND takes precedence.
+                $proxyPort = ''
+                if ($script:ToolProxy -match ':(\d+)$') { $proxyPort = $Matches[1] }
+                if ($proxyPort -and $rest -notmatch '(?:--port(?:=|\s)|(?:^|\s)-p(?:=|\s))') {
+                    $gtArgs += ' --port ' + $proxyPort
+                }
+                $r.Cmd = ('"' + $env:NT_NODE + '" "' + $env:NT_GT + '" ' + $gtArgs + ' ' + $rest).Trim()
+                $r.Bundled = $true
+            }
+        } elseif ($env:NT_TOOLS) {
+            if ($name -eq 'ciadpi') {
+                $exe = Join-Path $env:NT_TOOLS 'byedpi\ciadpi.exe'
+                if (-not $rest) { $rest = $ByeDpiArgs }
+            } else {
+                $exe = Join-Path $env:NT_TOOLS 'goodbyedpi\goodbyedpi.exe'
+            }
+            if (Test-Path -LiteralPath $exe) {
+                $r.Cmd = ('"' + $exe + '" ' + $rest).Trim()
+                $r.Bundled = $true
+            }
+        }
+    }
+    return $r
+}
+
 function Start-Tool([string]$cmd) {
     New-Item -ItemType Directory -Path $SettingsDir -Force | Out-Null
     Remove-Item -Path $ToolLog -Force -ErrorAction SilentlyContinue
@@ -610,6 +654,9 @@ function Start-Tool([string]$cmd) {
     if ($env:LOCALAPPDATA) { $cands += (Join-Path $env:LOCALAPPDATA 'Programs\nodejs') }
     foreach ($d in $cands) { if (Test-Path $d) { $extra += $d } }
     $lines = @('@echo off', 'chcp 65001 >nul')
+    $res = Resolve-BundledCommand $cmd
+    $lines += $res.Pre
+    $cmd = $res.Cmd
     if ($extra.Count -gt 0) { $lines += ('set "PATH=%PATH%;' + ($extra -join ';') + '"') }
     $lines += ('cd /d "' + $SettingsDir + '"')
     $lines += ($cmd + ' > "' + $ToolLog + '" 2>&1')
@@ -643,7 +690,7 @@ function Watch-Tool {
     } elseif ($script:TunnelProc -and $script:TunnelProc.HasExited) { $dead = $true }
     if (-not $dead) { $script:ToolDown = 0; return }
     $script:ToolDown++
-    if ($script:ToolDown -lt 2) { return }
+    if ($script:ToolDown -lt 3) { return }
     $tail = Get-ToolLogTail
     Turn-Off
     $msg = "The tunnel tool stopped, so the tunnel was turned off and your normal internet is back."
@@ -747,7 +794,10 @@ function Turn-On([bool]$keepOpen = $false) {
             $tl = Get-ToolLogTail
             $hint = "The tunnel tool did not start, so nothing is listening on port $port.`n`nCheck that it is installed and that the command and proxy address are right."
             if ($tl -match 'not recognized|not found|cannot find|No such file') {
-                $hint = "Windows cannot find the tool `"$cmd`".`n`nInstall it (for GreenTunnel: install Node.js, then run  npm i -g green-tunnel  in a terminal) or type the full path to it in the START COMMAND box."
+                $hint = "Windows cannot find the tool `"$cmd`".`n`nCheck the START COMMAND or enter the tool's full path."
+                if ($cmd -match '^\s*(green-tunnel|ciadpi)' -and -not (Resolve-BundledCommand $cmd).Bundled) {
+                    $hint = "Network Tunnel's built-in tool files were not found.`n`nAn antivirus may have removed them. Allow Network Tunnel in your antivirus and reinstall it. (Running from source? Run  npm ci  in the project folder first.)"
+                }
             }
             Fail-Start $hint
             return
@@ -761,7 +811,15 @@ function Turn-On([bool]$keepOpen = $false) {
             Start-Sleep -Milliseconds 200
         }
         if ($script:TunnelProc.HasExited) {
-            Fail-Start "The tool stopped right after starting.`n`nCheck the command (use the full path if it is not in PATH) and that it is allowed to run."
+            $msg = "The tool stopped right after starting.`n`nCheck the command (use the full path if it is not in PATH) and that it is allowed to run."
+            if ($cmd -match '^\s*goodbyedpi') {
+                if (-not (Resolve-BundledCommand $cmd).Bundled) {
+                    $msg = "The tool that comes with Network Tunnel was not found.`n`nAn antivirus may have removed it. Allow Network Tunnel in your antivirus and reinstall it."
+                } else {
+                    $msg = "GoodbyeDPI stopped right after starting.`n`nIts network driver (WinDivert) is often blocked by antivirus or by Windows security settings such as Memory integrity. Allow it, or use another tool."
+                }
+            }
+            Fail-Start $msg
             return
         }
     }
@@ -930,9 +988,12 @@ function Invoke-Command2($m) {
 if (Test-Path $SettingsFile) {
     try {
         $s = Get-Content -Path $SettingsFile -Raw | ConvertFrom-Json
-        if ($presets.Contains([string]$s.Preset)) { $combo.SelectedItem = [string]$s.Preset }
-        $txtCmd.Text = [string]$s.Cmd
-        $txtProxy.Text = [string]$s.Proxy
+        # a preset that no longer exists (e.g. SpoofDPI from an older version) keeps the defaults instead of its old command
+        if ($presets.Contains([string]$s.Preset)) {
+            $combo.SelectedItem = [string]$s.Preset
+            $txtCmd.Text = [string]$s.Cmd
+            $txtProxy.Text = [string]$s.Proxy
+        }
         foreach ($a in @($s.Apps)) { if ($a -and $a.Path) { [void]$script:Apps.Add([pscustomobject]@{ Name = [string]$a.Name; Path = [string]$a.Path; Label = [string]$a.Label; Aumid = $a.Aumid }) } }
         if ($null -ne $s.RestartOpen) { $chkRestart.Checked = [bool]$s.RestartOpen }
         # older versions: "start with Windows" also connected, so keep that for those users

@@ -12,7 +12,15 @@ echo.
 where node >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] Node.js is not installed or not on PATH.
-    echo Install Node.js LTS from https://nodejs.org/
+    echo Install Node.js 24 or later from https://nodejs.org/
+    pause
+    exit /b 1
+)
+
+node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 24 ? 0 : 1)"
+if errorlevel 1 (
+    echo [ERROR] GreenTunnel 3 requires Node.js 24 or later to build this app.
+    echo Please update Node.js from https://nodejs.org/ and run this builder again.
     pause
     exit /b 1
 )

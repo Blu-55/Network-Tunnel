@@ -1,0 +1,61 @@
+THIRD-PARTY SOFTWARE NOTICES
+Network Tunnel 2.0.0
+
+Network Tunnel includes or uses the third-party software listed below. Each
+component remains the property of its respective authors and is provided under
+its own license. These notices do not change the license of any component.
+
+1. GREENTUNNEL 3.0.5
+   Package: green-tunnel
+   Project: https://github.com/SadeghHayeri/GreenTunnel
+   License: MIT
+   Copyright (c) 2019 Sadegh Hayeri
+   The package's LICENSE file is included with the installed package at
+   resources/app.asar.unpacked/node_modules/green-tunnel/LICENSE. GreenTunnel's
+   dependency packages retain their own package metadata and license files in
+   the unpacked node_modules tree.
+
+2. BYEDPI 0.17.3
+   Project: https://github.com/hufrea/byedpi
+   Bundled executable: vendor/tools/byedpi/ciadpi.exe
+   License: MIT
+   Copyright (c) 2024 hufrea
+   Full license text: vendor/tools/byedpi/LICENSE-byedpi.txt
+
+3. GOODBYEDPI 0.2.2
+   Project: https://github.com/ValdikSS/GoodbyeDPI
+   License: Apache License 2.0
+   Copyright (c) ValdikSS
+   Full license text: vendor/tools/goodbyedpi/licenses/LICENSE-goodbyedpi.txt
+
+   GoodbyeDPI's distribution also contains the following components and their
+   own license terms:
+   - WinDivert (WinDivert.dll and WinDivert64.sys), project:
+     https://github.com/basil00/WinDivert
+     License text: vendor/tools/goodbyedpi/licenses/LICENSE-windivert.txt
+     The bundled license identifies GNU Lesser General Public License v3.
+   - getline, license text:
+     vendor/tools/goodbyedpi/licenses/LICENSE-getline.txt
+   - uthash, project: https://troydhanson.github.io/uthash/
+     License text: vendor/tools/goodbyedpi/licenses/LICENSE-uthash.txt
+
+4. ELECTRON AND RENDERER LIBRARIES
+   The app uses Electron 45.8.2, React 18.3.1, React DOM 18.3.1, and
+   lucide-react 0.468.0. Their license identifiers are MIT (Electron, React,
+   React DOM) and ISC (lucide-react). Project and license information:
+   - Electron: https://github.com/electron/electron
+   - React: https://github.com/facebook/react
+   - Lucide: https://github.com/lucide-icons/lucide
+
+5. BUILD-TIME PACKAGES
+   The build uses Vite, @vitejs/plugin-react, electron-builder, Tailwind CSS,
+   PostCSS, Autoprefixer, and adm-zip. These are build/development dependencies
+   pinned in package-lock.json. Their individual package metadata and license
+   files are available from the npm packages specified in package.json.
+
+The exact bundled third-party binary versions are pinned in scripts/fetch-tools.js.
+That script checks SHA-256 digests before accepting downloaded ByeDPI and
+GoodbyeDPI archives. The original license files for those binaries are kept in
+vendor/tools and copied into the packaged resources.
+
+Network Tunnel application source: https://github.com/Blu-55/Network-Tunnel
