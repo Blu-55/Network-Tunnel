@@ -315,17 +315,27 @@ function Get-AppProcs {
 function Close-AppProcess([int]$id) {
     try {
         $gp = Get-Process -Id $id -ErrorAction Stop
-        $closed = $gp.CloseMainWindow()
+        $gp.Refresh()
+        # Still starting up (no window yet): kill it at once, so the window never gets the chance to flash.
+        $closed = $false
+        if ($gp.MainWindowHandle -ne [IntPtr]::Zero) { $closed = $gp.CloseMainWindow() }
         if ($closed) {
-            $end = (Get-Date).AddSeconds(5)
+            $end = (Get-Date).AddSeconds(3)
             while ((Get-Date) -lt $end -and -not $gp.HasExited) {
                 [System.Windows.Forms.Application]::DoEvents()
-                Start-Sleep -Milliseconds 200
+                Start-Sleep -Milliseconds 50
             }
         }
         if (-not $gp.HasExited) { & taskkill.exe /PID $id /T /F 2>&1 | Out-Null }
+        # Wait for the process to really be gone (profile lock released) instead of sleeping a fixed 600 ms:
+        # the next app start begins the moment this returns.
+        $end = (Get-Date).AddSeconds(2)
+        while ((Get-Date) -lt $end -and -not $gp.HasExited) {
+            [System.Windows.Forms.Application]::DoEvents()
+            Start-Sleep -Milliseconds 25
+        }
+        $gp.Dispose()
     } catch {}
-    Start-Sleep -Milliseconds 600
 }
 
 function Start-AppProcess([string]$path, [string]$argLine, $aumid) {
@@ -428,23 +438,36 @@ function Restore-Apps([bool]$canCancel) {
 }
 
 # Runs on every tick while ON: catches apps that were closed and opened again.
-# The slow CIM scan only runs once a NEW process of a chosen app actually appears, found via a cheap
-# GetProcessesByName check, so the timer can tick every 50 ms without it costing much.
+# The cheap check is the PID list of the chosen app names (one system call per name).
+# The command line is then read for the ONE new process only, never for every process of the app,
+# so a new browser tab no longer costs a full Win32_Process scan of 30-40 processes.
 function Watch-Apps {
     if (-not $script:IsOn -or $script:Mode -ne 'apps' -or $script:Busy) { return }
-    $fresh = $false
+    $new = @()
     foreach ($a in $script:Apps) {
         $nm = [System.IO.Path]::GetFileNameWithoutExtension($a.Path)
         foreach ($pr in [System.Diagnostics.Process]::GetProcessesByName($nm)) {
-            if (-not $script:SeenPids.ContainsKey($pr.Id)) { $script:SeenPids[$pr.Id] = $true; $fresh = $true }
+            $id = $pr.Id
+            $pr.Dispose()
+            if (-not $script:SeenPids.ContainsKey($id)) { $script:SeenPids[$id] = $true; $new += $id }
         }
     }
-    if (-not $fresh) { return }
+    if ($new.Count -eq 0) { return }
     $script:Busy = $true
     try {
-        Undo-ToolSystemProxy
         Update-WaitNote
-        foreach ($p in (Get-AppProcs)) {
+        foreach ($id in $new) {
+            $p = $null
+            try { $p = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId=$id" -ErrorAction Stop } catch { $p = $null }
+            if (-not $p) { continue }
+            $exe = [string]$p.ExecutablePath
+            if (-not $exe) { continue }
+            $known = $false
+            foreach ($x in $script:Apps) { if ($x.Path -ieq $exe) { $known = $true; break } }
+            if (-not $known) { continue }
+            # Renderers, the GPU/network/audio helpers and the like are part of the main app: they cannot be
+            # restarted on their own and they go away with it, so they are not a reason to restart anything.
+            if ([string]$p.CommandLine -match '\s--type=') { continue }
             if ([string]$p.CommandLine -match '--proxy-server=') { continue }
             if ($script:Ignore.ContainsKey([int]$p.ProcessId)) { continue }
             $now = Get-Date
@@ -684,10 +707,30 @@ function Test-TunnelWorks([string]$proxy) {
 # Runs while ON: if the tunnel tool dies, turn everything off so the internet never points at a dead proxy
 function Watch-Tool {
     if (-not $script:IsOn -or $script:Busy) { return }
+    # Some tools switch the Windows proxy on by themselves, which would tunnel the whole PC. This runs
+    # once a second here rather than on every app tick: a registry read is not free, a full scan is worse.
+    Undo-ToolSystemProxy
     $dead = $false
-    if ($script:ToolProxy -match '(\d+)$') {
-        if (-not (Test-Port ([int]$Matches[1]))) { $dead = $true }
-    } elseif ($script:TunnelProc -and $script:TunnelProc.HasExited) { $dead = $true }
+    $checked = $false
+    $port = 0
+    if ($script:ToolProxy -match '(\d+)$') { $port = [int]$Matches[1] }
+    if ($port -gt 0) {
+        # Opening a TCP connection to the proxy is the costly part of this check (the tool has to accept it),
+        # so it runs at most once a second instead of on every tick. Three misses in a row still turn the
+        # tunnel off, which now takes about 3 seconds instead of 150 ms.
+        $now = Get-Date
+        if (-not $script:LastProbe -or ($now - $script:LastProbe).TotalSeconds -ge 1) {
+            $script:LastProbe = $now
+            $checked = $true
+            if (-not (Test-Port $port)) { $dead = $true }
+        }
+    } elseif ($script:TunnelProc) {
+        $checked = $true
+        if ($script:TunnelProc.HasExited) { $dead = $true }
+    }
+    # Between two probes nothing was checked, so the miss counter must be left alone (resetting it here
+    # would mean three misses in a row could never add up and a dead tool would go unnoticed).
+    if (-not $checked) { return }
     if (-not $dead) { $script:ToolDown = 0; return }
     $script:ToolDown++
     if ($script:ToolDown -lt 3) { return }
@@ -871,6 +914,7 @@ function Turn-On([bool]$keepOpen = $false) {
 
     Save-Settings
     $script:ToolDown = 0
+    $script:LastProbe = $null
     $timer.Start()
     Set-UiState $true
     if ($script:TestOk -eq $false) {
@@ -1009,15 +1053,24 @@ try {
     Repair-StaleProxy
     Set-UiState $false
     if ($AutoOn -or $chkConnect.Checked) { Turn-On $true; Send-State }
+    # The idle wait is 150 ms, but a command from the window is still handled instantly: Read returns the
+    # moment a line arrives, the timeout only decides how often the loop wakes when nothing happens.
+    # On top of that the two watchers have their own interval, so an idle tunnel costs almost nothing.
+    $lastApps = [datetime]::MinValue
+    $lastTool = [datetime]::MinValue
     while (-not $form.Quit -and -not [Bridge]::Closed) {
-        if ([Bridge]::Waiting.Count) { $line = [Bridge]::Waiting.Dequeue() } else { $line = [Bridge]::Read(50) }
+        if ([Bridge]::Waiting.Count) { $line = [Bridge]::Waiting.Dequeue() } else { $line = [Bridge]::Read(150) }
         if ($line) {
             try { Invoke-Command2 ($line | ConvertFrom-Json) } catch { Write-Log ($_ | Out-String) }
             Send-State
         }
         if ($timer.Enabled) {
+            $now = Get-Date
             $before = "$($script:IsOn)|$($lblSub.Text)"
-            try { Watch-Tool; Watch-Apps } catch { Write-Log ($_ | Out-String) }
+            try {
+                if (($now - $lastTool).TotalMilliseconds -ge 1000) { $lastTool = $now; Watch-Tool }
+                if (($now - $lastApps).TotalMilliseconds -ge 150) { $lastApps = $now; Watch-Apps }
+            } catch { Write-Log ($_ | Out-String) }
             if ($before -ne "$($script:IsOn)|$($lblSub.Text)") { Send-State }
         }
     }
