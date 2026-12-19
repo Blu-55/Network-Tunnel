@@ -1,9 +1,9 @@
 # Network Tunnel
 <img width="1203" height="976" alt="746696439-d7f1f3a0-fc7c-4122-8942-791a872b13f1" src="https://github.com/user-attachments/assets/8af6a221-fc76-464c-b72e-091b7cd1968a" />
 
-**Network Tunnel 2.0.0** is a Windows desktop app for choosing how network traffic is routed through a tunnel tool. You can apply the tunnel to the whole PC or select individual applications.
+**Network Tunnel 2.0.1** is a Windows desktop app for choosing how network traffic is routed through a tunnel tool. You can apply the tunnel to the whole PC or select individual applications.
 
-- **App version:** 2.0.0
+- **App version:** 2.0.1
 - **Platform:** Windows x64
 - **Project:** [Blu-55/Network-Tunnel](https://github.com/Blu-55/Network-Tunnel)
 
