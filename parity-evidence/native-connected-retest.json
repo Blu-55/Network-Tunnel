@@ -1,0 +1,62 @@
+{
+  "Executable": "8697E843D8B341C55FFF752EF862885F74BB4ACEC792FBAB3B9F783C847A2CFD",
+  "AppMode": "selected apps; direct protocol fixture, no browser was launched",
+  "Before": {
+    "ProxyEnable": {
+      "Present": true,
+      "Kind": "DWord",
+      "Value": 0
+    },
+    "ProxyServer": {
+      "Present": true,
+      "Kind": "String",
+      "Value": ""
+    },
+    "AutoConfigURL": {
+      "Present": false,
+      "Kind": null,
+      "Value": null
+    }
+  },
+  "Connect": "HTTP/1.1 200; both payloads exact",
+  "During": {
+    "ProxyEnable": {
+      "Present": true,
+      "Kind": "DWord",
+      "Value": 0
+    },
+    "ProxyServer": {
+      "Present": true,
+      "Kind": "String",
+      "Value": ""
+    },
+    "AutoConfigURL": {
+      "Present": false,
+      "Kind": null,
+      "Value": null
+    }
+  },
+  "ConnectedSampleSeconds": 10.0147252,
+  "CpuSeconds": 0.640625,
+  "MachineCpuPercent": 0.533,
+  "ChildProcesses": [],
+  "ExitCode": 0,
+  "ConnectedSocketClosed": true,
+  "After": {
+    "ProxyEnable": {
+      "Present": true,
+      "Kind": "DWord",
+      "Value": 0
+    },
+    "ProxyServer": {
+      "Present": true,
+      "Kind": "String",
+      "Value": ""
+    },
+    "AutoConfigURL": {
+      "Present": false,
+      "Kind": null,
+      "Value": null
+    }
+  }
+}

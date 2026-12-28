@@ -1,0 +1,6 @@
+[verify] OK: GreenTunnel is bundled (win-unpacked\resources\app.asar.unpacked\node_modules\green-tunnel\dist\main.js)
+[verify] OK: GreenTunnel 3.0.5 package is complete
+[verify] OK: ByeDPI and GoodbyeDPI are bundled
+[verify] OK: ByeDPI 17.3 starts
+[verify] OK: bundled GreenTunnel 3.0.5 runs on the built-in Node
+[verify] OK: GreenTunnel forwards proxied traffic correctly
