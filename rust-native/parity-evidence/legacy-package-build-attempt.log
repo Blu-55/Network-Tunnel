@@ -1,0 +1,18 @@
+  ΓÇó electron-builder  version=26.18.0 os=10.0.26300
+  ΓÇó loaded configuration  file=package.json ("build" field)
+  ΓÇó author is missed in the package.json  appPackageFile=C:\Users\hamza\AppData\Local\Temp\nt-legacy-build-8fa80bdc-f362-4960-88f5-85073e713601\package.json
+  ΓÇó executing @electron/rebuild  electronVersion=45.8.2 arch=x64 buildFromSource=false workspaceRoot=C:\Users\hamza\AppData\Local\Temp\nt-legacy-build-8fa80bdc-f362-4960-88f5-85073e713601 projectDir=./ appDir=./
+  ΓÇó installing native dependencies  arch=x64
+  ΓÇó completed installing native dependencies
+  ΓÇó packaging       platform=win32 arch=x64 electron=45.8.2 appOutDir=release\win-unpacked
+  ΓÇó downloaded      label=electron progress=100%
+  ΓÇó downloaded electron zip extracted successfully  output=C:\Users\hamza\AppData\Local\Temp\nt-legacy-build-8fa80bdc-f362-4960-88f5-85073e713601\release\win-unpacked
+  ΓÇó searching for node modules  pm=npm searchDir=C:\Users\hamza\AppData\Local\Temp\nt-legacy-build-8fa80bdc-f362-4960-88f5-85073e713601
+  ΓÇó collected node modules do not match the target package, trying next search directory/approach  pm=npm searchDir=C:\Users\hamza\AppData\Local\Temp\nt-legacy-build-8fa80bdc-f362-4960-88f5-85073e713601
+  ΓÇó searching for node modules  pm=traversal searchDir=C:\Users\hamza\AppData\Local\Temp\nt-legacy-build-8fa80bdc-f362-4960-88f5-85073e713601
+  ΓÇó using manual traversal of node_modules to build dependency tree
+  ΓÇó updating asar integrity executable resource  executablePath=release\win-unpacked\Network Tunnel.exe
+  ΓÇó no code signing certificate configured, signing is skipped  path=release\win-unpacked\resources\tools\goodbyedpi\goodbyedpi.exe
+  ΓÇó no code signing certificate configured, signing is skipped  path=release\win-unpacked\resources\tools\byedpi\ciadpi.exe
+  ΓÇó no code signing certificate configured, signing is skipped  path=release\win-unpacked\Network Tunnel.exe
+  ΓÇó building        target=portable file=release\NetworkTunnel.exe archs=x64

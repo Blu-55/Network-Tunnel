@@ -1,0 +1,46 @@
+[
+  {
+    "Build": "legacy-packaged",
+    "Run": 1,
+    "WindowMs": 353,
+    "SampleSeconds": 10.017,
+    "CpuSeconds": 0.046875,
+    "MachineCpuPercent": 0.039,
+    "PrivateWorkingSetBytes": 162582528,
+    "ProcessesMeasured": 6,
+    "ProcessCount": 6
+  },
+  {
+    "Build": "legacy-packaged",
+    "Run": 2,
+    "WindowMs": 322,
+    "SampleSeconds": 10.026,
+    "CpuSeconds": 0.15625,
+    "MachineCpuPercent": 0.13,
+    "PrivateWorkingSetBytes": 224366592,
+    "ProcessesMeasured": 10,
+    "ProcessCount": 10
+  },
+  {
+    "Build": "rust-after",
+    "Run": 1,
+    "WindowMs": 495,
+    "SampleSeconds": 10.008,
+    "CpuSeconds": 0.0,
+    "MachineCpuPercent": 0.0,
+    "PrivateWorkingSetBytes": 59371520,
+    "ProcessesMeasured": 1,
+    "ProcessCount": 1
+  },
+  {
+    "Build": "rust-after",
+    "Run": 2,
+    "WindowMs": 278,
+    "SampleSeconds": 10.001,
+    "CpuSeconds": 0.0,
+    "MachineCpuPercent": 0.0,
+    "PrivateWorkingSetBytes": 59805696,
+    "ProcessesMeasured": 1,
+    "ProcessCount": 1
+  }
+]

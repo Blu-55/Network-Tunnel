@@ -1,0 +1,15 @@
+[package]
+name = "native-greentunnel"
+version = "3.0.5"
+edition = "2021"
+rust-version = "1.80"
+publish = false
+description = "Native Rust replacement for GreenTunnel 3.0.5 used by Network Tunnel (no Node.js, no GUI dependency)"
+license = "MIT"
+
+[dependencies]
+polling = "3.12"
+serde = { workspace = true }
+rustls = { workspace = true }
+webpki-roots = { workspace = true }
+ureq = { workspace = true }
