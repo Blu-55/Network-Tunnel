@@ -1,5 +1,6 @@
-# Network Tunnel 3.0.0 — native Windows x64
 
+# Network Tunnel 3.0.0 — native Windows x64
+<img width="1203" height="976" alt="747861518-8af6a221-fc76-464c-b72e-091b7cd1968a" src="https://github.com/user-attachments/assets/223f5d28-d6f0-4e7c-b3ab-c72870c9cf73" />
 This workspace replaces the 2.0.1 Electron application with a Rust desktop app.
 The original project is one directory above this workspace.
 
